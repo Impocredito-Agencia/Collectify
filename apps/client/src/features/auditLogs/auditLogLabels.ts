@@ -91,6 +91,7 @@ export const ACTION_LABELS: Record<string, string> = {
   // shipped, caught by the client after seeing the raw "user.delete" in
   // the Auditoría screen.
   'user.delete': 'Eliminó un usuario',
+  'user.resetPassword': 'Restableció la contraseña de un usuario',
   'usuryRate.create': 'Creó una tasa de usura',
   // Phase 8 — same gap: the Excel import endpoint has always had this
   // decorator, but this map was only ever backfilled for actions added

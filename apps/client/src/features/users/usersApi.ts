@@ -81,6 +81,13 @@ export const usersApi = {
     await apiClient.delete(`/users/${id}`);
   },
 
+  // Admin only (@Roles(UserRole.Admin) server-side) — sets a temporary
+  // password for an employee who forgot theirs. Rejected server-side for
+  // your own account, which goes through authApi.changePassword instead.
+  resetPassword: async (id: string, newPassword: string): Promise<void> => {
+    await apiClient.patch(`/users/${id}/password`, { newPassword });
+  },
+
   // Replaces the full set of granted modules — rejected server-side for an
   // admin account (see UsersService.setModulePermissions), so this is only
   // ever called for a collector.

@@ -150,6 +150,32 @@ export class UsersService {
     await this.usersRepository.update({ id }, { passwordHash });
   }
 
+  // Lets an admin set a new password for an employee who forgot theirs —
+  // there's no self-service "forgot password" flow (no email provider).
+  // Unlike AuthService.changePassword, the current password isn't
+  // required, which is exactly why your own account is rejected here:
+  // changing your own password must keep going through
+  // POST /auth/change-password and prove you know the current one.
+  async resetPassword(
+    id: string,
+    newPassword: string,
+    currentUserId: string,
+  ): Promise<void> {
+    if (id === currentUserId) {
+      throw new BadRequestException(
+        'Use the change-password flow to change your own password',
+      );
+    }
+
+    const user = await this.usersRepository.findOneBy({ id });
+    if (!user) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+    await this.updatePasswordHash(id, passwordHash);
+  }
+
   // Rejects for an admin account rather than silently accepting and
   // discarding — an admin's module permissions are never consulted (see
   // UserModulePermission's doc comment), so setting them would be

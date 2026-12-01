@@ -14,6 +14,7 @@ Document that the backend for company user management is already complete, so th
 
 ### Tests
 - [x] Confirm existing test coverage for `UsersService`/`UsersController` meets `docs/TESTING.md`'s bar; add any missing cases found during this review (e.g. an admin cannot deactivate their own account, already documented as intended behavior). Confirmed: `users.service.spec.ts` covers the happy path, edge cases, and error cases for every method, including the "cannot deactivate own account" case.
+- [x] **Follow-up (2026-12-01) — `PATCH /api/v1/users/:id/password` (admin only).** Lets an admin set a temporary password for an employee who forgot theirs. `@Roles(UserRole.Admin)`, not `@RequireModule(Users)`, so a collector granted the users module can't take over an admin account. Rejects your own id (400) — your own password still goes through `POST /auth/change-password`, which requires the current one. `ResetUserPasswordDto.newPassword` (`@MinLength(8)`) is redacted from the audit log by the existing `REDACTED_FIELDS`. Covered by `UsersService.resetPassword` unit tests.
 
 ## Definition of done for this phase
 

@@ -7,6 +7,7 @@ import { Th } from '@/components/ui/Table';
 import { useAuth } from '@/features/auth/useAuth';
 import { DeactivateUserDialog } from '@/features/users/DeactivateUserDialog';
 import { DeleteUserDialog } from '@/features/users/DeleteUserDialog';
+import { ResetPasswordDialog } from '@/features/users/ResetPasswordDialog';
 import { UserForm } from '@/features/users/UserForm';
 import { UserPermissionsDialog } from '@/features/users/UserPermissionsDialog';
 import { UserRow } from '@/features/users/UserRow';
@@ -15,6 +16,7 @@ import {
   useDeactivateUser,
   useDeleteUser,
   useReactivateUser,
+  useResetUserPassword,
   useUpdateUserPermissions,
   useUsers,
 } from '@/features/users/useUsers';
@@ -36,6 +38,8 @@ export function UsersListPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [deactivatingUser, setDeactivatingUser] = useState<User | null>(null);
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
+  const [resettingPasswordUser, setResettingPasswordUser] =
+    useState<User | null>(null);
   const [editingPermissionsUser, setEditingPermissionsUser] =
     useState<User | null>(null);
   const [reactivateError, setReactivateError] = useState<string | null>(null);
@@ -53,6 +57,7 @@ export function UsersListPage() {
   const reactivateUser = useReactivateUser();
   const deleteUser = useDeleteUser();
   const updateUserPermissions = useUpdateUserPermissions();
+  const resetUserPassword = useResetUserPassword();
 
   return (
     <div className="flex flex-col gap-5">
@@ -109,8 +114,10 @@ export function UsersListPage() {
                 key={user.id}
                 user={user}
                 isOwnAccount={user.id === currentUser?.id}
+                canResetPassword={currentUser?.role === 'admin'}
                 onDeactivate={() => setDeactivatingUser(user)}
                 onEditPermissions={() => setEditingPermissionsUser(user)}
+                onResetPassword={() => setResettingPasswordUser(user)}
                 onDelete={() => setDeletingUser(user)}
                 onReactivate={async () => {
                   setReactivateError(null);
@@ -159,6 +166,19 @@ export function UsersListPage() {
           userName={deletingUser.fullName}
           onClose={() => setDeletingUser(null)}
           onConfirm={() => deleteUser.mutateAsync(deletingUser.id)}
+        />
+      )}
+
+      {resettingPasswordUser && (
+        <ResetPasswordDialog
+          userName={resettingPasswordUser.fullName}
+          onClose={() => setResettingPasswordUser(null)}
+          onSubmit={(newPassword) =>
+            resetUserPassword.mutateAsync({
+              id: resettingPasswordUser.id,
+              newPassword,
+            })
+          }
         />
       )}
 

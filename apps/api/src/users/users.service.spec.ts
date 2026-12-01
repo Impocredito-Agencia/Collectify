@@ -246,6 +246,38 @@ describe('UsersService', () => {
     });
   });
 
+  describe('resetPassword', () => {
+    it("stores a hash of the new password for another user's account", async () => {
+      repository.findOneBy.mockResolvedValue({ ...mockUser, id: 'user-2' });
+      (bcrypt.hash as jest.Mock).mockResolvedValue('new-hash');
+
+      await service.resetPassword('user-2', 'temporal-123', 'admin-1');
+
+      expect(bcrypt.hash).toHaveBeenCalledWith('temporal-123', 10);
+      expect(repository.update).toHaveBeenCalledWith(
+        { id: 'user-2' },
+        { passwordHash: 'new-hash' },
+      );
+    });
+
+    it('rejects resetting your own password', async () => {
+      await expect(
+        service.resetPassword('admin-1', 'temporal-123', 'admin-1'),
+      ).rejects.toThrow(BadRequestException);
+      expect(repository.findOneBy).not.toHaveBeenCalled();
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the user does not exist', async () => {
+      repository.findOneBy.mockResolvedValue(null);
+
+      await expect(
+        service.resetPassword('missing-id', 'temporal-123', 'admin-1'),
+      ).rejects.toThrow(NotFoundException);
+      expect(repository.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe('reactivate', () => {
     it('sets isActive to true', async () => {
       repository.findOneBy.mockResolvedValue({

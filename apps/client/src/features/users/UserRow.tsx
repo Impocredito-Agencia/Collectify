@@ -10,9 +10,13 @@ interface UserRowProps {
   // server-side too, see UsersService.deactivate) — hiding the action for
   // that one row avoids sending a request that's guaranteed to 400.
   isOwnAccount: boolean;
+  // PATCH /users/:id/password is admin only — a collector granted the
+  // users module can still open this page, so hide the action for them.
+  canResetPassword: boolean;
   onDeactivate: () => void;
   onReactivate: () => void;
   onEditPermissions: () => void;
+  onResetPassword: () => void;
   onDelete: () => void;
 }
 
@@ -26,6 +30,9 @@ interface UserRowProps {
 // full access unconditionally, so there's nothing to edit for one. See
 // docs/phasesClient/PHASE_20_MODULE_PERMISSIONS.md.
 //
+// "Contraseña" — admin resets a forgotten password (ResetPasswordDialog),
+// active rows only and never on your own row.
+//
 // "Eliminar" (Phase 20 follow-up) only shows on an already-deactivated
 // row — UsersService.remove rejects deleting an account that's still
 // active, so this mirrors that rule instead of offering an action that's
@@ -33,9 +40,11 @@ interface UserRowProps {
 export function UserRow({
   user,
   isOwnAccount,
+  canResetPassword,
   onDeactivate,
   onReactivate,
   onEditPermissions,
+  onResetPassword,
   onDelete,
 }: UserRowProps) {
   return (
@@ -63,6 +72,13 @@ export function UserRow({
             {user.role === 'collector' && (
               <RowActionButton onClick={onEditPermissions}>
                 Permisos
+              </RowActionButton>
+            )}
+            {/* Own account changes its password from Mi perfil instead —
+                PATCH /users/:id/password rejects your own id. */}
+            {canResetPassword && !isOwnAccount && (
+              <RowActionButton onClick={onResetPassword}>
+                Contraseña
               </RowActionButton>
             )}
             {isOwnAccount ? (
