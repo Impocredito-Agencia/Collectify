@@ -21,10 +21,13 @@ import {
 import { Audit } from '../auditLog/decorators/audit.decorator';
 import { CurrentUser } from '../auth/decorators/currentUser.decorator';
 import { RequireModule } from '../auth/decorators/requireModule.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 import { CreateUserDto } from './dto/createUser.dto';
 import { QueryUsersDto } from './dto/queryUsers.dto';
+import { ResetUserPasswordDto } from './dto/resetUserPassword.dto';
 import { UpdateUserModulePermissionsDto } from './dto/updateUserModulePermissions.dto';
+import { UserRole } from './entities/user.entity';
 import { AppModule } from './entities/userModulePermission.entity';
 import { UsersService } from './users.service';
 
@@ -108,6 +111,33 @@ export class UsersController {
   @ApiResponse({ status: 404, description: 'User not found.' })
   reactivate(@Param('id') id: string): Promise<PublicUser> {
     return this.usersService.reactivate(id);
+  }
+
+  // Admin only (@Roles, not @RequireModule): a collector granted the users
+  // module could otherwise set an admin's password and log in as them.
+  @Patch(':id/password')
+  @Roles(UserRole.Admin)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Audit('user.resetPassword', 'user')
+  @ApiOperation({
+    summary: "Set a new password for another user's account (admin only)",
+    description:
+      'For an employee who forgot their password — the admin sets a temporary one and hands it over; the employee can then change it from Mi perfil. Does not require the current password, so it cannot target your own account (use POST /auth/change-password for that). The new password is redacted from the audit log.',
+  })
+  @ApiResponse({ status: 204, description: 'The password was reset.' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Targeting your own account, or the new password is shorter than 8 characters.',
+  })
+  @ApiResponse({ status: 403, description: 'Not an admin.' })
+  @ApiResponse({ status: 404, description: 'User not found.' })
+  resetPassword(
+    @Param('id') id: string,
+    @Body() dto: ResetUserPasswordDto,
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ): Promise<void> {
+    return this.usersService.resetPassword(id, dto.newPassword, currentUser.id);
   }
 
   @Delete(':id')
