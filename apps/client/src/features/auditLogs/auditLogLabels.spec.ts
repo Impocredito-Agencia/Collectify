@@ -32,6 +32,9 @@ describe('formatAuditAction', () => {
       'Importó clientes y préstamos desde Excel',
     );
     expect(formatAuditAction('user.delete')).toBe('Eliminó un usuario');
+    expect(formatAuditAction('user.resetPassword')).toBe(
+      'Restableció la contraseña de un usuario',
+    );
     // Human report, 2026-09-09 — payment correction feature.
     expect(formatAuditAction('payment.void')).toBe('Anuló un pago');
   });
