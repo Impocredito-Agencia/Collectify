@@ -62,3 +62,11 @@ export function useUpdateUserPermissions() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['users'] }),
   });
 }
+
+// No cache invalidation — a password isn't part of any cached User.
+export function useResetUserPassword() {
+  return useMutation({
+    mutationFn: ({ id, newPassword }: { id: string; newPassword: string }) =>
+      usersApi.resetPassword(id, newPassword),
+  });
+}
